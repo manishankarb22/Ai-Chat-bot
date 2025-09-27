@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auth Test</title>
+</head>
+<body>
+    <h1>Authentication Test</h1>
+    <div id="result"></div>
+    
+    <script>
+        const resultDiv = document.getElementById('result');
+        
+        // Check if token exists
+        const token = localStorage.getItem('token');
+        resultDiv.innerHTML += `<p>Token exists: ${!!token}</p>`;
+        
+        if (token) {
+            resultDiv.innerHTML += `<p>Token (first 20 chars): ${token.substring(0, 20)}...</p>`;
+            
+            // Test auth endpoint
+            fetch('http://localhost:5000/api/chat/health', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                resultDiv.innerHTML += `<p>Health endpoint status: ${response.status}</p>`;
+                return response.json();
+            })
+            .then(data => {
+                resultDiv.innerHTML += `<p>Health response: ${JSON.stringify(data)}</p>`;
+            })
+            .catch(error => {
+                resultDiv.innerHTML += `<p>Health error: ${error.message}</p>`;
+            });
+            
+            // Test validation with minimal payload
+            fetch('http://localhost:5000/api/chat/send', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    message: 'hello',
+                    mode: 'general',
+                    model: 'meta/llama-3.1-8b-instruct'
+                })
+            })
+            .then(response => {
+                resultDiv.innerHTML += `<p>Chat send status: ${response.status}</p>`;
+                return response.text();
+            })
+            .then(data => {
+                resultDiv.innerHTML += `<p>Chat response: ${data}</p>`;
+            })
+            .catch(error => {
+                resultDiv.innerHTML += `<p>Chat error: ${error.message}</p>`;
+            });
+        } else {
+            resultDiv.innerHTML += `<p>No token found. Please log in first at <a href="http://localhost:3000/login">http://localhost:3000/login</a></p>`;
+        }
+    </script>
+</body>
+</html>
